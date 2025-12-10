@@ -31,3 +31,19 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Firebase & Secrets ###
+*-firebase-adminsdk-*.json
+src/main/resources/*-firebase-adminsdk-*.json
+src/main/resources/*.json
+application-secrets.properties
+application-secrets.yml
+
+### Environment Variables ###
+.env
+.env.local
+.env.*.local
+
+### Logs ###
+logs/
+*.log
