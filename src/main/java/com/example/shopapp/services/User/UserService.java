@@ -14,6 +14,7 @@ import com.example.shopapp.repositories.RoleRepository;
 import com.example.shopapp.repositories.TokenRepository;
 import com.example.shopapp.repositories.UserRepository;
 import com.example.shopapp.response.LoginResponse;
+import com.example.shopapp.services.Email.EmailService;
 import com.example.shopapp.services.FileStorageService.FileStorageService;
 import com.example.shopapp.services.Token.TokenService;
 import com.example.shopapp.utils.MessageKeys;
@@ -28,8 +29,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -42,13 +45,24 @@ public class UserService extends TranslateMessages implements IUserService {
     private final TokenService refreshTokenService;
     private final AuthenticationManager authenticationManager;
     private final FileStorageService fileStorageService;
+    private final EmailService emailService;
 
     @Override
     public User createUser(UserDTO userDTO) throws Exception {
         String phoneNumber = userDTO.getPhoneNumber();
-        // Kiểm tra xem số điện thoại đã tồn tại chưa
-        if (userRepository.existsByPhoneNumber(phoneNumber)) {
-            throw new DataIntegrityViolationException("Phone number already exists");
+        if ((userDTO.getEmail() == null || userDTO.getEmail().isEmpty())
+                && (userDTO.getPhoneNumber() == null || userDTO.getPhoneNumber().isEmpty())) {
+            throw new DataNotFoundException("Email hoặc số điện thoại là bắt buộc");
+        }
+
+        // Kiểm tra email đã tồn tại
+        if (userDTO.getEmail() != null && userRepository.existsByEmail(userDTO.getEmail())) {
+            throw new DataIntegrityViolationException("Email đã tồn tại");
+        }
+
+        // Kiểm tra phone đã tồn tại
+        if (userDTO.getPhoneNumber() != null && userRepository.existsByPhoneNumber(userDTO.getPhoneNumber())) {
+            throw new DataIntegrityViolationException("Số điện thoại đã tồn tại");
         }
 
         Role role = roleRepository.findById(userDTO.getRoleId())
@@ -64,31 +78,55 @@ public class UserService extends TranslateMessages implements IUserService {
         User newUser = User.builder()
                 .fullName(userDTO.getFullName())
                 .phoneNumber(userDTO.getPhoneNumber())
+                .email(userDTO.getEmail())
                 .address(userDTO.getAddress())
                 .thumbnail(thumbnail)
-                .password(userDTO.getPassword())
+                .password(passwordEncoder.encode(userDTO.getPassword()))
                 .dateOfBirth(userDTO.getDateOfBirth())
-                .facebookAccountId(userDTO.getFacebookAccountId())
-                .googleAccountId(userDTO.getGoogleAccountId())
+                .emailVerified(false)
+                .active(false) // Chưa active cho đến khi verify email
                 .build();
 
         newUser.setRole(role);
         // Kiểm tra nếu có accountId, không yêu cầu password
-        if (userDTO.getFacebookAccountId() == 0 && userDTO.getGoogleAccountId() == 0) {
-            String password = userDTO.getPassword();
-            String encoderPassword = passwordEncoder.encode(password);
-            newUser.setPassword(encoderPassword);
+        if (newUser.getEmail() != null) {
+//            String verificationToken = UUID.randomUUID().toString();
+//            newUser.setVerificationToken(verificationToken);
+//            newUser.setVerificationTokenExpiry(LocalDateTime.now().plusHours(24));
+            int randomOtp = (int) ((Math.random() * 900000) + 100000);
+            String otp = String.valueOf(randomOtp);
+
+            newUser.setVerificationToken(otp);
+            newUser.setVerificationTokenExpiry(LocalDateTime.now().plusMinutes(10));
+            User savedUser = userRepository.save(newUser);
+            emailService.sendVerificationEmail(newUser, otp);
+//            emailService.sendVerificationEmail(savedUser, verificationToken);
+            return savedUser;
         }
+        newUser.setActive(true);
         return userRepository.save(newUser);
     }
 
     @Override
-    public String login(String phoneNumber, String password) throws DataNotFoundException {
-        Optional<User> optionalUser = userRepository.findByPhoneNumber(phoneNumber);
+    public String login(String identifier, String password) throws DataNotFoundException {
+        Optional<User> optionalUser = userRepository.findByEmail(identifier);
         if (optionalUser.isEmpty()) {
-            throw new DataNotFoundException("Invalid phonenumber / password");
+            optionalUser = userRepository.findByPhoneNumber(identifier);
+        }
+
+        if (optionalUser.isEmpty()) {
+            throw new DataNotFoundException("Email/Số điện thoại hoặc mật khẩu không đúng");
         }
         User existingUser = optionalUser.get();
+        // Kiểm tra email đã verify chưa
+//        if (existingUser.getEmail() != null && !existingUser.isEmailVerified()) {
+//            throw new BadCredentialsException("Email chưa được xác thực");
+//        }
+
+        // Kiểm tra account có active không
+        if (!existingUser.isActive()) {
+            throw new BadCredentialsException("Tài khoản đã bị khóa");
+        }
         // check password
         if (existingUser.getFacebookAccountId() == 0 && existingUser.getGoogleAccountId() == 0) {
             if (!passwordEncoder.matches(password, existingUser.getPassword())) {
@@ -97,7 +135,7 @@ public class UserService extends TranslateMessages implements IUserService {
         }
         // authenticate with java spring security
         UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(
-                phoneNumber, password,
+                identifier, password,
                 existingUser.getAuthorities()
         );
         authenticationManager.authenticate(authenticationToken);
@@ -215,5 +253,59 @@ public class UserService extends TranslateMessages implements IUserService {
         return userRepository.findAll();
     }
 
+    @Override
+    public void verifyEmail(String token) throws Exception {
+        User user = userRepository.findByVerificationToken(token)
+                .orElseThrow(() -> new DataNotFoundException("Token không hợp lệ"));
 
+        if (user.getVerificationTokenExpiry().isBefore(LocalDateTime.now())) {
+            throw new Exception("Token đã hết hạn");
+        }
+
+        user.setEmailVerified(true);
+        user.setActive(true);
+        user.setVerificationToken(null);
+        user.setVerificationTokenExpiry(null);
+
+        userRepository.save(user);
+    }
+
+    @Override
+    public void resendVerificationEmail(String email) throws Exception {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new DataNotFoundException("Email không tồn tại"));
+
+        if (user.isEmailVerified()) {
+            throw new Exception("Email đã được xác thực");
+        }
+
+        String newToken = UUID.randomUUID().toString();
+        user.setVerificationToken(newToken);
+        user.setVerificationTokenExpiry(LocalDateTime.now().plusHours(24));
+        userRepository.save(user);
+
+        emailService.sendVerificationEmail(user, newToken);
+    }
+
+    @Override
+    public void verifyUserByOtp(String email, String otp) throws Exception {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new DataNotFoundException("User not found"));
+
+        // Kiểm tra khớp mã OTP
+        if (!user.getVerificationToken().equals(otp)) {
+            throw new Exception("Mã OTP không chính xác");
+        }
+
+        if (user.getVerificationTokenExpiry().isBefore(LocalDateTime.now())) {
+            throw new Exception("Token đã hết hạn");
+        }
+
+        user.setEmailVerified(true);
+        user.setActive(true);
+        user.setVerificationToken(null);
+        user.setVerificationTokenExpiry(null);
+
+        userRepository.save(user);
+    }
 }

@@ -1,10 +1,7 @@
 package com.example.shopapp.controller;
 
 import com.example.shopapp.components.TranslateMessages;
-import com.example.shopapp.dtos.RefreshTokenDTO;
-import com.example.shopapp.dtos.UpdateUserDTO;
-import com.example.shopapp.dtos.UserDTO;
-import com.example.shopapp.dtos.UserLoginDTO;
+import com.example.shopapp.dtos.*;
 import com.example.shopapp.models.Token;
 import com.example.shopapp.models.User;
 import com.example.shopapp.response.ApiResponse;
@@ -67,7 +64,19 @@ public class UserController extends TranslateMessages {
                 );
             }
             User newUser = userService.createUser(userDTO);
-            String tokenGenerator = userService.login(userDTO.getPhoneNumber(), userDTO.getPassword());
+            if (!newUser.isActive()) {
+                return ResponseEntity.ok().body(ApiResponse.builder()
+                        .success(true)
+                        .message("Đăng ký thành công. Vui lòng kiểm tra email để kích hoạt tài khoản.")
+                        .payload(UserRegisterResponse.fromUser(newUser)) // Trả về info user nhưng không có token
+                        .build());
+            }
+
+            String identifier = (userDTO.getEmail() != null && !userDTO.getEmail().isEmpty())
+                    ? userDTO.getEmail()
+                    : userDTO.getPhoneNumber();
+
+            String tokenGenerator = userService.login(identifier, userDTO.getPassword());
             String userAgent = request.getHeader("User-Agent");
             Token token = tokenService.addTokenEndRefreshToken(newUser, tokenGenerator, isMoblieDevice(userAgent));
 
@@ -78,8 +87,7 @@ public class UserController extends TranslateMessages {
                                     .token(token.getToken())
                                     .refreshToken(token.getRefreshToken())
                                     .user(UserRegisterResponse.fromUser(newUser)).build()
-                    ).build()
-            );
+                    ).build());
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.builder()
                     .error(e.getMessage())
@@ -296,4 +304,50 @@ public class UserController extends TranslateMessages {
         }
     }
 
+    @GetMapping("/verify")
+    public ResponseEntity<ApiResponse<?>> verifyEmail(@RequestParam("token") String token) {
+        try {
+            userService.verifyEmail(token);
+            return ResponseEntity.ok(ApiResponse.builder()
+                    .success(true)
+                    .message("Xác thực email thành công")
+                    .build());
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(ApiResponse.builder()
+                    .message("Xác thực thất bại")
+                    .error(e.getMessage())
+                    .build());
+        }
+    }
+
+    @PostMapping("/resend-verification")
+    public ResponseEntity<ApiResponse<?>> resendVerification(@RequestParam String email) {
+        try {
+            userService.resendVerificationEmail(email);
+            return ResponseEntity.ok(ApiResponse.builder()
+                    .success(true)
+                    .message("Email xác thực đã được gửi lại")
+                    .build());
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(ApiResponse.builder()
+                    .message("Gửi email thất bại")
+                    .error(e.getMessage())
+                    .build());
+        }
+    }
+
+    @PostMapping("/verify-otp")
+    public ResponseEntity<ApiResponse<?>> verifyOtp(@RequestBody VerifyUserDTO verifyDTO) {
+        try {
+            userService.verifyUserByOtp(verifyDTO.getEmail(), verifyDTO.getOtp());
+            return ResponseEntity.ok(ApiResponse.builder()
+                    .success(true)
+                    .message("Xác thực tài khoản thành công")
+                    .build());
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(ApiResponse.builder()
+                    .message("Mã OTP không chính xác hoặc đã hết hạn")
+                    .build());
+        }
+    }
 }

@@ -12,6 +12,21 @@ spring:
         hibernate:
           dialect: org.hibernate.dialect.MYSQL8Dialect
           format_sql: true
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: lamnambodoithe@gmail.com
+    password: musyrygnlkqbxlky
+    properties:
+      mail:
+        debug: true
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+          connectiontimeout: 5000
+          timeout: 3000
+          writetimeout: 5000
   servlet:
     multipart:
       max-file-size: 10MB
@@ -22,6 +37,8 @@ spring:
     default-locale: en
 api:
   prefix: /api/v1
+app:
+  base-url: http://localhost:8080/api/v1
 jwt:
   expiration: 1296000           # 1 giờ - dễ test
   expiration-refresh-token: 2592000  # 30 ngày

@@ -1,8 +1,10 @@
 package com.example.shopapp.dtos;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -20,8 +22,8 @@ public class UserDTO {
     @JsonProperty("fullname")
     private String fullName;
 
+    @Pattern(regexp = "^\\d{10,11}$", message = "Số điện thoại không hợp lệ")
     @JsonProperty("phone_number")
-    @NotBlank(message = "Phone number is required")
     private String phoneNumber;
 
     private String address;
@@ -49,4 +51,7 @@ public class UserDTO {
 
     @JsonProperty("is_active")
     private boolean active;
+
+    @Email(message = "Email không hợp lệ")
+    private String email;
 }

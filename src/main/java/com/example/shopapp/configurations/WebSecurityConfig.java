@@ -74,14 +74,20 @@ public class WebSecurityConfig {
                 String.format("%s/products/**", apiPrefix),
                 String.format("%s/products/details**", apiPrefix),
                 String.format("%s/reviews/**", apiPrefix),
-                String.format("%s/categories/**", apiPrefix)
+                String.format("%s/categories/**", apiPrefix),
+                String.format("%s/users/verify", apiPrefix),
+                String.format("%s/users/verify/**", apiPrefix)
+
         ).permitAll();
 
         // Public POST endpoints (registration, login, refresh token)
         requests.requestMatchers(HttpMethod.POST,
                 String.format("%s/users/register", apiPrefix),
                 String.format("%s/users/login", apiPrefix),
-                String.format("%s/users/refresh-token", apiPrefix)
+                String.format("%s/users/refresh-token", apiPrefix),
+                String.format("%s/users/verify-otp", apiPrefix),
+                String.format("%s/users/verify-otp/**", apiPrefix)
+
         ).permitAll();
 
         // Public POST/GET endpoints cho thanh toán
@@ -100,7 +106,7 @@ public class WebSecurityConfig {
                 String.format("%s/chats/**", apiPrefix),
                 "/ws/**"
         ).hasAnyRole(Role.USER, Role.ADMIN);
-
+        requests.requestMatchers("/error", "/error/**").permitAll();
         // All other requests require authentication
         requests.anyRequest().authenticated();
     }

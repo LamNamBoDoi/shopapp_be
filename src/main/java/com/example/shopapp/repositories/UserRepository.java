@@ -19,5 +19,13 @@ public interface UserRepository extends JpaRepository<User, Long> {
     //lấy ra tất cả user(ngoại trừ admin) vưới truyền admin
     @Query(ConfixSql.User.GET_ALL_USER)
     Page<User> findAll(@Param("keyword") String keyword, Pageable pageable);
-    List<User> findAll();
+
+    boolean existsByEmail(String email);
+    Optional<User> findByEmail(String email);
+    Optional<User> findByVerificationToken(String token);
+
+    @Query("SELECT u FROM User u WHERE u.email = :identifier OR u.phoneNumber = :identifier")
+    Optional<User> findByEmailOrPhoneNumber(@Param("identifier") String identifier);
+
+
 }

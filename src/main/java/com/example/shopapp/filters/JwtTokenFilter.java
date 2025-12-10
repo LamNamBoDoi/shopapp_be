@@ -115,8 +115,12 @@ public class JwtTokenFilter extends OncePerRequestFilter {
                 Pair.of(String.format("%s/payments/vnpay-notify", apiPrefix), "GET"),
                 Pair.of(String.format("%s/payments/momo-return", apiPrefix), "GET"),
                 Pair.of(String.format("%s/payments/momo-notify", apiPrefix), "POST"),
-                Pair.of(String.format("%s/payments/zalopay/callback", apiPrefix), "POST")
+                Pair.of(String.format("%s/payments/zalopay/callback", apiPrefix), "POST"),
 
+                Pair.of(String.format("%s/users/verify", apiPrefix), "GET"),
+                Pair.of(String.format("%s/users/verify/**", apiPrefix), "GET"),
+                Pair.of(String.format("%s/users/verify-otp", apiPrefix), "POST"),
+                Pair.of(String.format("%s/users/verify-otp/**", apiPrefix), "POST")
                 );
 
         String requestPath = request.getServletPath();

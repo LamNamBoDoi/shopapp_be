@@ -17,7 +17,7 @@ public class FirebaseConfig {
     // postconstruct là method sẽ được chạy ngay sau khi spring khởi động
     public void initialize(){
         try{
-            InputStream serviceAccount = getClass().getResourceAsStream("/groceryshop-5a917-firebase-adminsdk-fbsvc-70f20e820c.json");
+            InputStream serviceAccount = getClass().getResourceAsStream("/groceryshop-5a917-firebase-adminsdk-fbsvc-80bb1a6543.json");
 
             assert serviceAccount != null;
             FirebaseOptions options = FirebaseOptions.builder()

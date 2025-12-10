@@ -26,4 +26,10 @@ public interface IUserService {
     void blockOrEnable(Long userId, Boolean active) throws DataNotFoundException;
 
     List<User> findAllUsersNoPage();
+
+    void verifyEmail(String token) throws Exception;
+
+    void resendVerificationEmail(String email) throws Exception;
+
+    void verifyUserByOtp(String email, String otp) throws Exception;
 }
