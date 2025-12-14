@@ -31,7 +31,8 @@ public class ChatWebSocketController {
 
         // Thông báo cho admin/customer về tin nhắn mới
         messagingTemplate.convertAndSend("/topic/notifications/" + chatMessageDTO.getReceiverId(),
-                Map.of("type", "new_message", "roomId", roomId, "message", savedMessage));
+                Map.of("type", "new_message", "roomId", roomId, "message", savedMessage, "messageType", chatMessageDTO.getMessageType(),
+                        "fileUrl", chatMessageDTO.getFileUrl()));
     }
 
     // gửi sự kiện đang gõ
@@ -52,4 +53,5 @@ public class ChatWebSocketController {
     public void leaveRoom(@DestinationVariable Long roomId, @Payload Map<String, Long> userData) {
         messagingTemplate.convertAndSend("/topic/room/" + roomId + "/users", userData);
     }
+
 }

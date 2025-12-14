@@ -34,7 +34,11 @@ public class ChatMessageService implements IChatMessageService {
                 .messageType(chatMessageDTO.getMessageType())
                 .read(false) // mới gửi thì chưa đọc
                 .build();
-
+        if ("IMAGE".equals(chatMessageDTO.getMessageType())) {
+            chatMessageDTO.setMessage(chatMessageDTO.getFileUrl());
+        } else {
+            chatMessageDTO.setMessage(chatMessageDTO.getMessage());
+        }
         ChatMessage saved = messageRepository.save(message);
         return ChatMessageResponse.fromChatMessage(saved); // cần có hàm này
     }
@@ -75,6 +79,4 @@ public class ChatMessageService implements IChatMessageService {
         messageRepository.saveAll(unreadMessages);
         return unreadMessages.size();
     }
-
-
 }

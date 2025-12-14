@@ -7,14 +7,18 @@ import com.example.shopapp.response.ChatMessageResponse;
 import com.example.shopapp.response.ChatRoomResponse;
 import com.example.shopapp.services.ChatMessage.IChatMessageService;
 import com.example.shopapp.services.ChatRoom.IChatRoomService;
+import com.example.shopapp.services.FileStorageService.FileStorageService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("${api.prefix}/chats")
@@ -22,6 +26,7 @@ import java.util.List;
 public class ChatRestController {
     private final IChatMessageService chatMessageService;
     private final IChatRoomService chatRoomService;
+    private final FileStorageService fileStorageService;
     @GetMapping("/history/{chatRoomId}")
     public ResponseEntity<ApiResponse<List<ChatMessageResponse>>> getHistory(@PathVariable Long chatRoomId){
         return ResponseEntity.ok(ApiResponse.<List<ChatMessageResponse>>builder()
@@ -107,6 +112,23 @@ public class ChatRestController {
         return ResponseEntity.ok(ApiResponse.<Void>builder()
                 .success(true)
                 .message("200")
+                .build());
+    }
+
+    @PostMapping("/upload-image")
+    public ResponseEntity<ApiResponse<Map<String, String>>> uploadChatImage(
+            @RequestParam("file") MultipartFile file,
+            @RequestParam("roomId") Long roomId) throws IOException {
+
+        String fileUrl = fileStorageService.storeChatImage(file, roomId);
+
+        return ResponseEntity.ok(ApiResponse.<Map<String, String>>builder()
+                .success(true)
+                .message("Image uploaded successfully")
+                .payload(Map.of(
+                        "fileUrl", fileUrl,
+                        "messageType", "IMAGE"
+                ))
                 .build());
     }
 }

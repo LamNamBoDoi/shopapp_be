@@ -100,5 +100,5 @@ zalopay:
   key1: PcY4iZIKFCIdgZvA6ueMcMHHUbRLYjPL
   key2: kLtgPl8HHhfvMuDHPwKfgfsY4Ydm9eIz
   endpoint: https://sb-openapi.zalopay.vn/v2
-  callback-url:  https://c3391336eaf6.ngrok-free.app/api/v1/payments/zalopay/callback
-  redirect-url:  https://c3391336eaf6.ngrok-free.app/api/v1/payment-result
+  callback-url: https://908266f841a1.ngrok-free.app/api/v1/payments/zalopay/callback
+  redirect-url:  https://908266f841a1.ngrok-free.app/api/v1/payment-result

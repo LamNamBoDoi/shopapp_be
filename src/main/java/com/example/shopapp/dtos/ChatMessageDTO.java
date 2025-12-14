@@ -32,6 +32,9 @@ public class ChatMessageDTO {
     @JsonProperty("message_type")
     private String messageType; // "TEXT", "IMAGE", "VIDEO"
 
+    @JsonProperty("file_url")
+    private String fileUrl;
+
     @JsonProperty("is_read")
     private boolean read;
 }

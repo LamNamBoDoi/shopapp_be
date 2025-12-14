@@ -202,7 +202,7 @@ public class UserController extends TranslateMessages {
             String extractedToken = token.substring(7);
             User currentUser = userService.getUserDetailsFromToken(extractedToken);
 
-            // ✅ FIX: Cho phép ADMIN sửa bất kỳ user nào
+            // FIX: Cho phép ADMIN sửa bất kỳ user nào
             boolean isAdmin = currentUser.getRole().getName().equalsIgnoreCase("ADMIN");
             boolean isOwner = currentUser.getId().equals(userId);
 

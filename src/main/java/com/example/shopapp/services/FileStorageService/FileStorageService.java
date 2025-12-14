@@ -28,7 +28,6 @@ public class FileStorageService {
         String filename = StringUtils.cleanPath(file.getOriginalFilename());
         String uniqueFilename = UUID.randomUUID().toString() + "_" + filename;
         Path destination = uploadDir.resolve(uniqueFilename);
-        //sao chép nội dung của file vào file đích
         Files.copy(file.getInputStream(), destination, StandardCopyOption.REPLACE_EXISTING);
         return uniqueFilename;
     }
@@ -60,5 +59,10 @@ public class FileStorageService {
     private boolean isImageFile(MultipartFile file) {
         String contentType = file.getContentType();
         return contentType != null && contentType.startsWith("image/");
+    }
+
+    public String storeChatImage(MultipartFile file, Long roomId) throws IOException {
+        String filename = storeFile(file);
+        return "/images/" + filename;
     }
 }
