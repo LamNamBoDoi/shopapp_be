@@ -36,16 +36,29 @@ public class ChatMessageService implements IChatMessageService {
                 .orElseThrow(() -> new DataAccessException("Chat room not found") {
                 });
 
-        // 🔒 E2EE or regular encryption
-        String processedMessage = chatMessageDTO.getMessage();
-        boolean isE2ee = chatMessageDTO.getIsE2ee() != null && chatMessageDTO.getIsE2ee();
+        String rawContent = chatMessageDTO.getMessage();
+        String processedMessage = rawContent;
 
-        if (!isE2ee && chatMessageDTO.getMessageType() == ChatMessage.MessageType.TEXT) {
-            // Regular message: Sanitize + Encrypt
-            processedMessage = sanitizationService.sanitize(chatMessageDTO.getMessage());
-            if (encryptionEnabled) {
-                processedMessage = encryptionService.encrypt(processedMessage);
+        // 1. Sanitize text for TEXT messages
+        if (chatMessageDTO.getMessageType() == ChatMessage.MessageType.TEXT) {
+            processedMessage = sanitizationService.sanitize(rawContent);
+        }
+
+        // 2. Handle Video Thumbnail before encryption (using raw URL)
+        String videoThumbnail = null;
+        if (chatMessageDTO.getMessageType() == ChatMessage.MessageType.VIDEO && rawContent != null) {
+            try {
+                String filename = rawContent.substring(rawContent.lastIndexOf('/') + 1);
+                String videoPath = "uploads/chat/videos/" + filename;
+                videoThumbnail = videoThumbnailService.generateThumbnail(videoPath);
+            } catch (Exception e) {
+                System.err.println("Failed to generate thumbnail: " + e.getMessage());
             }
+        }
+
+        // 3. Encrypt Everything (Text, Image URL, Video URL)
+        if (encryptionEnabled && processedMessage != null) {
+            processedMessage = encryptionService.encrypt(processedMessage);
         }
 
         ChatMessage message = ChatMessage.builder()
@@ -53,35 +66,35 @@ public class ChatMessageService implements IChatMessageService {
                 .senderId(chatMessageDTO.getSenderId())
                 .receiverId(chatMessageDTO.getReceiverId())
                 .senderType(chatMessageDTO.getSenderType())
-                .message(processedMessage) // Null if E2EE
+                .message(processedMessage)
                 .messageType(chatMessageDTO.getMessageType())
+                .videoThumbnail(videoThumbnail)
                 .read(false)
-                .isE2ee(isE2ee)
-                .encryptedMessage(chatMessageDTO.getEncryptedMessage())
-                .encryptedPreview(chatMessageDTO.getEncryptedPreview())
                 .build();
 
-        if (chatMessageDTO.getMessageType() == ChatMessage.MessageType.VIDEO) {
-            String fileUrl = chatMessageDTO.getMessage();
-            String filename = fileUrl.substring(fileUrl.lastIndexOf('/') + 1);
-            String videoPath = "uploads/chat/videos/" + filename;
-
-            String thumbnail = videoThumbnailService.generateThumbnail(videoPath);
-            message.setVideoThumbnail(thumbnail);
-        }
-
         ChatMessage saved = messageRepository.save(message);
+        return convertToResponse(saved);
+    }
 
-        // 🔓 Decrypt before returning (Only for non-E2EE messages)
-        ChatMessageResponse response = ChatMessageResponse.fromChatMessage(saved);
-        if (!saved.isE2ee() && saved.getMessageType() == ChatMessage.MessageType.TEXT && encryptionEnabled) {
+    private ChatMessageResponse convertToResponse(ChatMessage message) {
+        ChatMessageResponse response = ChatMessageResponse.fromChatMessage(message);
+
+        // 🔓 Decrypt for all types before returning to user
+        if (encryptionEnabled && message.getMessage() != null) {
             try {
-                response.setMessage(encryptionService.decrypt(saved.getMessage()));
+                String decrypted = encryptionService.decrypt(message.getMessage());
+                response.setMessage(decrypted);
+
+                // For media, sync decrypted URL to fileUrl
+                if (message.getMessageType() == ChatMessage.MessageType.IMAGE ||
+                        message.getMessageType() == ChatMessage.MessageType.VIDEO) {
+                    response.setFileUrl(decrypted);
+                }
             } catch (Exception e) {
-                System.err.println("Decrypt failed: " + e.getMessage());
+                // If decryption fails (e.g. key mismatch for old data), keep original
+                System.err.println("Decryption failed for message " + message.getId() + ": " + e.getMessage());
             }
         }
-
         return response;
     }
 
@@ -89,14 +102,14 @@ public class ChatMessageService implements IChatMessageService {
     public List<ChatMessageResponse> getMessagesByRoom(Long chatRoomId) {
         List<ChatMessage> messages = messageRepository.findByChatRoom_IdOrderByCreatedAtAsc(chatRoomId);
         return messages.stream()
-                .map(ChatMessageResponse::fromChatMessage)
+                .map(this::convertToResponse)
                 .toList();
     }
 
     @Override
     public Page<ChatMessageResponse> getMessagesByRoomPaginated(Long chatRoomId, Pageable pageable) {
         Page<ChatMessage> page = messageRepository.findByChatRoom_IdOrderByCreatedAtDesc(chatRoomId, pageable);
-        return page.map(ChatMessageResponse::fromChatMessage);
+        return page.map(this::convertToResponse);
     }
 
     @Override

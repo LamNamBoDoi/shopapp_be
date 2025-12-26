@@ -66,25 +66,6 @@ public class User extends BaseEntity implements UserDetails {
     @Column(name = "verification_token_expiry")
     private LocalDateTime verificationTokenExpiry;
 
-    // 🔐 E2EE Fields
-    @Column(name = "e2ee_public_key", columnDefinition = "TEXT")
-    private String e2eePublicKey;
-
-    @Column(name = "e2ee_enabled")
-    private boolean e2eeEnabled = false;
-
-    @ElementCollection(fetch = FetchType.LAZY)
-    @CollectionTable(name = "user_e2ee_key_backups", joinColumns = @JoinColumn(name = "user_id"))
-    @MapKeyColumn(name = "conversation_id")
-    @Column(name = "encrypted_key", columnDefinition = "TEXT")
-    private Map<String, String> e2eeKeyBackups = new HashMap<>();
-
-    @Column(name = "e2ee_previous_public_key", columnDefinition = "TEXT")
-    private String e2eePreviousPublicKey;
-
-    @Column(name = "e2ee_key_rotated_at")
-    private Long e2eeKeyRotatedAt;
-
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         List<SimpleGrantedAuthority> authorityList = new ArrayList<>();

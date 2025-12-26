@@ -34,16 +34,6 @@ public class ChatMessage extends BaseEntity {
     @Column(name = "is_read")
     private Boolean read;
 
-    @Column(name = "encrypted_message", columnDefinition = "TEXT")
-    private String encryptedMessage; // E2EE encrypted content
-
-    @Column(name = "encrypted_preview", columnDefinition = "TEXT")
-    private String encryptedPreview; // For notifications (also encrypted)
-
-    @Builder.Default
-    @Column(name = "is_e2ee")
-    private boolean isE2ee = false; // Flag to indicate E2EE message
-
     // Helper method
     public Long getChatRoomId() {
         return chatRoom != null ? chatRoom.getId() : null;

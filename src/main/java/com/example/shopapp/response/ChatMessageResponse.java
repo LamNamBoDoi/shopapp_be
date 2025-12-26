@@ -46,15 +46,6 @@ public class ChatMessageResponse {
     @JsonProperty("video_thumbnail")
     private String videoThumbnail;
 
-    @JsonProperty("is_e2ee")
-    private Boolean isE2ee;
-
-    @JsonProperty("encrypted_message")
-    private String encryptedMessage;
-
-    @JsonProperty("encrypted_preview")
-    private String encryptedPreview;
-
     public static ChatMessageResponse fromChatMessage(ChatMessage chatMessage) {
         ChatMessageResponse response = ChatMessageResponse.builder()
                 .id(chatMessage.getId())
@@ -67,9 +58,6 @@ public class ChatMessageResponse {
                 .messageType(chatMessage.getMessageType().name())
                 .read(chatMessage.getRead())
                 .createdAt(chatMessage.getCreatedAt())
-                .isE2ee(chatMessage.isE2ee())
-                .encryptedMessage(chatMessage.getEncryptedMessage())
-                .encryptedPreview(chatMessage.getEncryptedPreview())
                 .build();
 
         if (chatMessage.getMessageType() == ChatMessage.MessageType.IMAGE ||

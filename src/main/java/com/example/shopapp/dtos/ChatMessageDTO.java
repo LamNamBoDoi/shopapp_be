@@ -39,19 +39,6 @@ public class ChatMessageDTO {
     @JsonProperty("is_read")
     private boolean read;
 
-    // 🔐 E2EE Fields
-    @JsonProperty("encrypted_message")
-    private String encryptedMessage; // E2EE encrypted content
-
-    @JsonProperty("search_tokens")
-    private java.util.Set<String> searchTokens; // For searchable encryption
-
-    @JsonProperty("encrypted_preview")
-    private String encryptedPreview; // For notifications
-
-    @JsonProperty("is_e2ee")
-    private Boolean isE2ee = false; // Flag to indicate E2EE message
-
     @JsonProperty("timestamp")
     private LocalDateTime timestamp; // Message timestamp
 }
