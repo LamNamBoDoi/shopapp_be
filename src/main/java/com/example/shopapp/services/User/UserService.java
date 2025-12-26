@@ -90,9 +90,9 @@ public class UserService extends TranslateMessages implements IUserService {
         newUser.setRole(role);
         // Kiểm tra nếu có accountId, không yêu cầu password
         if (newUser.getEmail() != null) {
-//            String verificationToken = UUID.randomUUID().toString();
-//            newUser.setVerificationToken(verificationToken);
-//            newUser.setVerificationTokenExpiry(LocalDateTime.now().plusHours(24));
+            // String verificationToken = UUID.randomUUID().toString();
+            // newUser.setVerificationToken(verificationToken);
+            // newUser.setVerificationTokenExpiry(LocalDateTime.now().plusHours(24));
             int randomOtp = (int) ((Math.random() * 900000) + 100000);
             String otp = String.valueOf(randomOtp);
 
@@ -100,7 +100,7 @@ public class UserService extends TranslateMessages implements IUserService {
             newUser.setVerificationTokenExpiry(LocalDateTime.now().plusMinutes(10));
             User savedUser = userRepository.save(newUser);
             emailService.sendVerificationEmail(newUser, otp);
-//            emailService.sendVerificationEmail(savedUser, verificationToken);
+            // emailService.sendVerificationEmail(savedUser, verificationToken);
             return savedUser;
         }
         newUser.setActive(true);
@@ -119,9 +119,9 @@ public class UserService extends TranslateMessages implements IUserService {
         }
         User existingUser = optionalUser.get();
         // Kiểm tra email đã verify chưa
-//        if (existingUser.getEmail() != null && !existingUser.isEmailVerified()) {
-//            throw new BadCredentialsException("Email chưa được xác thực");
-//        }
+        // if (existingUser.getEmail() != null && !existingUser.isEmailVerified()) {
+        // throw new BadCredentialsException("Email chưa được xác thực");
+        // }
 
         // Kiểm tra account có active không
         if (!existingUser.isActive()) {
@@ -136,11 +136,10 @@ public class UserService extends TranslateMessages implements IUserService {
         // authenticate with java spring security
         UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(
                 identifier, password,
-                existingUser.getAuthorities()
-        );
+                existingUser.getAuthorities());
         authenticationManager.authenticate(authenticationToken);
         return jwtTokenUtils.generateToken(existingUser);
-//      return optionalUser.get();//muon tra ve JWT token
+        // return optionalUser.get();//muon tra ve JWT token
     }
 
     @Override
@@ -193,7 +192,7 @@ public class UserService extends TranslateMessages implements IUserService {
             String newPassword = passwordEncoder.encode(updateUserDTO.getPassword());
             existingUser.setPassword(newPassword);
         }
-        if(updateUserDTO.getThumbnail() != null && !updateUserDTO.getThumbnail().isEmpty()){
+        if (updateUserDTO.getThumbnail() != null && !updateUserDTO.getThumbnail().isEmpty()) {
             fileStorageService.deleteFile(existingUser.getThumbnail());
             String thumbnailUrl = fileStorageService.storeFile(updateUserDTO.getThumbnail());
             existingUser.setThumbnail(thumbnailUrl);
@@ -208,7 +207,8 @@ public class UserService extends TranslateMessages implements IUserService {
 
     // dùng refresh_token để tạo lại token mới
     @Override
-    public LoginResponse refreshToken(RefreshTokenDTO refreshTokenDTO) throws DataNotFoundException, PermissionDenyException {
+    public LoginResponse refreshToken(RefreshTokenDTO refreshTokenDTO)
+            throws DataNotFoundException, PermissionDenyException {
         Token token = refreshTokenService.verifyRefreshToken(refreshTokenDTO.getRefreshToken());
 
         // kiểm tra refreshToken còn hạn không
@@ -223,18 +223,16 @@ public class UserService extends TranslateMessages implements IUserService {
                 .build();
     }
 
-
     @Override
     public void resetPassword(Long userId, String newPassword) throws Exception {
         User user = userRepository.findById(userId).orElseThrow(
-                () -> new DataNotFoundException(translate(MessageKeys.USER_NOT_FOUND))
-        );
+                () -> new DataNotFoundException(translate(MessageKeys.USER_NOT_FOUND)));
 
         String encodedPassword = passwordEncoder.encode(newPassword);
         user.setPassword(encodedPassword);
         userRepository.save(user);
 
-        //reset token
+        // reset token
         List<Token> tokens = tokenRepository.findByUser(user);
         tokenRepository.deleteAll(tokens);
     }
@@ -242,8 +240,7 @@ public class UserService extends TranslateMessages implements IUserService {
     @Override
     public void blockOrEnable(Long userId, Boolean active) throws DataNotFoundException {
         User user = userRepository.findById(userId).orElseThrow(
-                () -> new DataNotFoundException(translate(MessageKeys.USER_NOT_FOUND))
-        );
+                () -> new DataNotFoundException(translate(MessageKeys.USER_NOT_FOUND)));
         user.setActive(active);
         userRepository.save(user);
     }
@@ -306,6 +303,29 @@ public class UserService extends TranslateMessages implements IUserService {
         user.setVerificationToken(null);
         user.setVerificationTokenExpiry(null);
 
+        userRepository.save(user);
+    }
+
+    @Override
+    public boolean verifyPassword(Long userId, String password) {
+        try {
+            User user = userRepository.findById(userId).orElse(null);
+            if (user == null) {
+                return false;
+            }
+            return passwordEncoder.matches(password, user.getPassword());
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    @Override
+    public void updatePassword(Long userId, String newPassword) throws Exception {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new DataNotFoundException("User not found"));
+
+        String encodedPassword = passwordEncoder.encode(newPassword);
+        user.setPassword(encodedPassword);
         userRepository.save(user);
     }
 }

@@ -25,16 +25,50 @@ public class ChatMessage extends BaseEntity {
     @Column(name = "receiver_id")
     private Long receiverId;
 
-    @Column(name = "sender_type")
-    private String senderType; // "CUSTOMER" | "ADMIN"
-
     @Column(name = "message")
-    private String message; // nội dung hoặc đường dẫn ảnh/video
+    private String message;
 
-    @Column(name = "message_type")
-    private String messageType; // "TEXT", "IMAGE", "VIDEO"
+    @Column(name = "video_thumbnail", length = 300)
+    private String videoThumbnail;
 
     @Column(name = "is_read")
     private Boolean read;
-}
 
+    @Column(name = "encrypted_message", columnDefinition = "TEXT")
+    private String encryptedMessage; // E2EE encrypted content
+
+    @Column(name = "encrypted_preview", columnDefinition = "TEXT")
+    private String encryptedPreview; // For notifications (also encrypted)
+
+    @Builder.Default
+    @Column(name = "is_e2ee")
+    private boolean isE2ee = false; // Flag to indicate E2EE message
+
+    // Helper method
+    public Long getChatRoomId() {
+        return chatRoom != null ? chatRoom.getId() : null;
+    }
+
+    public void setChatRoomId(Long chatRoomId) {
+        if (this.chatRoom == null) {
+            this.chatRoom = new ChatRoom();
+        }
+        this.chatRoom.setId(chatRoomId);
+    }
+
+    public enum MessageType {
+        TEXT, IMAGE, VIDEO
+    }
+
+    public enum SenderType {
+        CUSTOMER, ADMIN
+    }
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "message_type", nullable = false)
+    private MessageType messageType;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "sender_type", nullable = false)
+    private SenderType senderType;
+}

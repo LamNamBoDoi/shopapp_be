@@ -1,10 +1,8 @@
 package com.example.shopapp.response;
 
 import com.example.shopapp.models.ChatMessage;
-import com.example.shopapp.models.ChatRoom;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import jakarta.persistence.Column;
 import lombok.*;
 
 import java.time.LocalDateTime;
@@ -42,17 +40,47 @@ public class ChatMessageResponse {
     @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime createdAt;
 
-    public static ChatMessageResponse fromChatMessage(ChatMessage chatMessage){
-        return ChatMessageResponse.builder()
+    @JsonProperty("file_url")
+    private String fileUrl;
+
+    @JsonProperty("video_thumbnail")
+    private String videoThumbnail;
+
+    @JsonProperty("is_e2ee")
+    private Boolean isE2ee;
+
+    @JsonProperty("encrypted_message")
+    private String encryptedMessage;
+
+    @JsonProperty("encrypted_preview")
+    private String encryptedPreview;
+
+    public static ChatMessageResponse fromChatMessage(ChatMessage chatMessage) {
+        ChatMessageResponse response = ChatMessageResponse.builder()
                 .id(chatMessage.getId())
                 .chatRoomId(chatMessage.getChatRoom().getId())
                 .senderId(chatMessage.getSenderId())
                 .receiverId(chatMessage.getReceiverId())
-                .senderType(chatMessage.getSenderType())
+                .senderType(chatMessage.getSenderType().name())
                 .message(chatMessage.getMessage())
-                .messageType(chatMessage.getMessageType())
+                .videoThumbnail(chatMessage.getVideoThumbnail())
+                .messageType(chatMessage.getMessageType().name())
                 .read(chatMessage.getRead())
                 .createdAt(chatMessage.getCreatedAt())
+                .isE2ee(chatMessage.isE2ee())
+                .encryptedMessage(chatMessage.getEncryptedMessage())
+                .encryptedPreview(chatMessage.getEncryptedPreview())
                 .build();
+
+        if (chatMessage.getMessageType() == ChatMessage.MessageType.IMAGE ||
+                chatMessage.getMessageType() == ChatMessage.MessageType.VIDEO) {
+            response.setFileUrl(chatMessage.getMessage());
+        }
+
+        if (chatMessage.getMessageType() == ChatMessage.MessageType.VIDEO) {
+            response.setVideoThumbnail(chatMessage.getVideoThumbnail());
+        }
+
+        return response;
     }
 }

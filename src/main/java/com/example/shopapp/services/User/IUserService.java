@@ -14,9 +14,13 @@ import java.util.List;
 
 public interface IUserService {
     User createUser(UserDTO userDTO) throws Exception;
+
     String login(String phoneNumber, String password) throws DataNotFoundException;
+
     User getUserDetailsFromToken(String token) throws Exception;
+
     User updateUser(Long userId, UpdateUserDTO updateUserDto) throws Exception;
+
     LoginResponse refreshToken(RefreshTokenDTO refreshTokenDTO) throws DataNotFoundException, PermissionDenyException;
 
     Page<User> findAllUsers(String keyword, Pageable pageable);
@@ -32,4 +36,8 @@ public interface IUserService {
     void resendVerificationEmail(String email) throws Exception;
 
     void verifyUserByOtp(String email, String otp) throws Exception;
+
+    boolean verifyPassword(Long userId, String password);
+
+    void updatePassword(Long userId, String newPassword) throws Exception;
 }

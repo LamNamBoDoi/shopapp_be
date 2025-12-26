@@ -245,4 +245,9 @@ public class PaymentController {
         }
     }
 
+    @GetMapping("/payment-result")
+    public ResponseEntity<String> paymentResult(@RequestParam(required = false) String zpTransToken) {
+        System.out.println("ZaloPay redirect, token = " + zpTransToken);
+        return ResponseEntity.ok("<h1>Thanh toán thành công!</h1>");
+    }
 }

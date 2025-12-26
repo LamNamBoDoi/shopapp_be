@@ -81,9 +81,13 @@ public class JwtTokenFilter extends OncePerRequestFilter {
     }
 
     private boolean isBypassToken(@NonNull HttpServletRequest request) {
+
         final List<Pair<String, String>> bypassTokens = Arrays.asList(
                 // Public API
                 Pair.of(String.format("%s/images/**", apiPrefix), "GET"),
+                Pair.of(String.format("%s/videos/chat/video/**", apiPrefix), "GET"),
+                Pair.of(String.format("%s/images/chat/video/thumbnail/**", apiPrefix), "GET"),
+                Pair.of(String.format("%s/images/chat/image/**", apiPrefix), "GET"),
                 Pair.of(String.format("%s/products**", apiPrefix), "GET"),
                 Pair.of(String.format("%s/products/images/**", apiPrefix), "GET"),
                 Pair.of(String.format("%s/products/details**", apiPrefix), "GET"),
@@ -96,7 +100,7 @@ public class JwtTokenFilter extends OncePerRequestFilter {
                 Pair.of(String.format("%s/users/refresh-token", apiPrefix), "POST"),
                 Pair.of(String.format("%s/healthcheck/health", apiPrefix), "GET"),
                 Pair.of(String.format("%s/actuator/**", apiPrefix), "GET"),
-                Pair.of(String.format("%s/payment-result", apiPrefix), "GET"),
+                Pair.of(String.format("%s/payments/payment-result", apiPrefix), "GET"),
 
                 Pair.of("/ws/**", "GET"),
                 Pair.of("/ws-sockjs/**", "GET"),

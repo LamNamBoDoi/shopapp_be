@@ -29,16 +29,23 @@ spring:
           writetimeout: 5000
   servlet:
     multipart:
-      max-file-size: 10MB
-      max-request-size: 10MB
+      max-file-size: 100MB
+      max-request-size: 100MB
   messages:
     basename: i18n/messages
     encoding: UTF-8
     default-locale: en
 api:
   prefix: /api/v1
+
 app:
-  base-url: http://localhost:8080/api/v1
+  base-url: https://headline-economy-indicators-xhtml.trycloudflare.com/api/v1
+  chat:
+    encryption:
+      enabled: true
+  encryption:
+    secret-key: aF9kQ2T7ZL4xP0mHnR5JYVwS1c8D6BUE
+
 jwt:
   expiration: 1296000           # 1 giờ - dễ test
   expiration-refresh-token: 2592000  # 30 ngày
@@ -71,11 +78,11 @@ management:
 vnpay:
   # URL để redirect người dùng sang trang thanh toán sandbox của VNPAY
   # (môi trường test, dùng để nhập thông tin thẻ, ngân hàng)
-  vnp-url:  https://sandbox.vnpayment.vn/paymentv2/vpcpay.html
+  vnp-url: https://sandbox.vnpayment.vn/paymentv2/vpcpay.html
 
   # URL mà VNPAY sẽ redirect về sau khi thanh toán xong (hoặc huỷ)
   # → Đây là endpoint trên server của bạn để xử lý kết quả trả về
-  vnp-return-url:  https://c3391336eaf6.ngrok-free.app/api/v1/payments/vnpay-return
+  vnp-return-url: https://headline-economy-indicators-xhtml.trycloudflare.com/api/v1/payments/vnpay-return
 
   # Mã website (Terminal code) được VNPAY cấp cho bạn khi đăng ký
   # → dùng để định danh merchant của bạn trong hệ thống VNPAY
@@ -93,12 +100,12 @@ momo:
   access-key: F8BBA842ECF85
   secret-key: K951B6PE1waDMi640xX08PD3vg6EkVlz
   endpoint: https://test-payment.momo.vn/v2/gateway/api/create
-  return-url:  https://c3391336eaf6.ngrok-free.app/api/v1/payments/momo-return
-  notify-url:  https://c3391336eaf6.ngrok-free.app/api/v1/payments/momo-notify
+  return-url: https://headline-economy-indicators-xhtml.trycloudflare.com/api/v1/payments/momo-return
+  notify-url: https://headline-economy-indicators-xhtml.trycloudflare.com/api/v1/payments/momo-notify
 zalopay:
   app-id: 2553
   key1: PcY4iZIKFCIdgZvA6ueMcMHHUbRLYjPL
   key2: kLtgPl8HHhfvMuDHPwKfgfsY4Ydm9eIz
   endpoint: https://sb-openapi.zalopay.vn/v2
-  callback-url: https://908266f841a1.ngrok-free.app/api/v1/payments/zalopay/callback
-  redirect-url:  https://908266f841a1.ngrok-free.app/api/v1/payment-result
+  callback-url: https://headline-economy-indicators-xhtml.trycloudflare.com/api/v1/payments/zalopay/callback
+  redirect-url: https://headline-economy-indicators-xhtml.trycloudflare.com/api/v1/payments/payment-result

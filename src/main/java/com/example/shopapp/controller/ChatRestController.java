@@ -131,4 +131,21 @@ public class ChatRestController {
                 ))
                 .build());
     }
+
+    @PostMapping("/upload-video")
+    public ResponseEntity<ApiResponse<Map<String, String>>> uploadChatVideo(
+            @RequestParam("file") MultipartFile file,
+            @RequestParam("roomId") Long roomId) throws IOException {
+
+        String fileUrl = fileStorageService.storeChatVideo(file, roomId);
+
+        return ResponseEntity.ok(ApiResponse.<Map<String, String>>builder()
+                .success(true)
+                .message("Video uploaded successfully")
+                .payload(Map.of(
+                        "fileUrl", fileUrl,
+                        "messageType", "VIDEO"
+                ))
+                .build());
+    }
 }
