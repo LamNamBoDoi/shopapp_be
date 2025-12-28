@@ -31,10 +31,10 @@ public class Order extends BaseEntity {
     @Column(name = "email", length = 100)
     private String email;
 
-    @Column(name = "phone_number", nullable = false, length = 20) // sửa từ 100 -> 20
+    @Column(name = "phone_number", nullable = false, length = 20)
     private String phoneNumber;
 
-    @Column(name = "address", nullable = false, length = 200) // sửa từ 100 -> 200
+    @Column(name = "address", nullable = false, length = 200)
     private String address;
 
     @Column(name = "note", length = 100)

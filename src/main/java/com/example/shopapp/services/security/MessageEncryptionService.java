@@ -14,7 +14,7 @@ import java.security.SecureRandom;
 import java.util.Base64;
 
 /**
- * 🔐 Message Encryption Service
+ * Message Encryption Service
  * Mã hóa tin nhắn sử dụng AES-256-GCM
  */
 @Service
@@ -77,10 +77,10 @@ public class MessageEncryptionService {
         try {
             byte[] encryptedData = Base64.getDecoder().decode(encryptedText);
             ByteBuffer byteBuffer = ByteBuffer.wrap(encryptedData);
-            
+
             byte[] iv = new byte[GCM_IV_LENGTH];
             byteBuffer.get(iv);
-            
+
             byte[] encryptedBytes = new byte[byteBuffer.remaining()];
             byteBuffer.get(encryptedBytes);
 

@@ -19,23 +19,26 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 @RequiredArgsConstructor
 public class SecurityConfig {
     private final UserRepository userRepository;
+
     // user's detail object
     @Bean
-    public UserDetailsService userDetailsService(){
-        return phoneNumber -> userRepository
-                .findByPhoneNumber(phoneNumber)
-                .orElseThrow(
-                        () -> new UsernameNotFoundException("Cannot find user with phone number = "+phoneNumber)
-                );
+    public UserDetailsService userDetailsService() {
+        return identifier -> {
+            // Tìm theo email trước
+            return userRepository.findByEmail(identifier)
+                    .or(() -> userRepository.findByPhoneNumber(identifier))
+                    .orElseThrow(
+                            () -> new UsernameNotFoundException("Cannot find user with identifier = " + identifier));
+        };
     }
 
     @Bean
-    public PasswordEncoder passwordEncoder(){
+    public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
     @Bean
-    public AuthenticationProvider authenticationProvider(){
+    public AuthenticationProvider authenticationProvider() {
         DaoAuthenticationProvider authenticationProvider = new DaoAuthenticationProvider();
         authenticationProvider.setUserDetailsService(userDetailsService());
         authenticationProvider.setPasswordEncoder(passwordEncoder());

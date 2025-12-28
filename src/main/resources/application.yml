@@ -39,7 +39,7 @@ api:
   prefix: /api/v1
 
 app:
-  base-url: https://materials-belts-nobody-exception.trycloudflare.com/api/v1
+  base-url: https://filter-rpg-commodities-jessica.trycloudflare.com/api/v1
   chat:
     encryption:
       enabled: true
@@ -47,8 +47,8 @@ app:
     secret-key: aF9kQ2T7ZL4xP0mHnR5JYVwS1c8D6BUE
 
 jwt:
-  expiration: 1296000           # 1 giờ - dễ test
-  expiration-refresh-token: 2592000  # 30 ngày
+  expiration: 3600           # 1 giờ - dễ test
+  expiration-refresh-token: 1209600  # 30 ngày
   secretKey: BNXbZLuOZATSXFzP+DyGlqmM9CXaRI3d3JTTE5bOd0E=
 
 logging:
@@ -82,7 +82,7 @@ vnpay:
 
   # URL mà VNPAY sẽ redirect về sau khi thanh toán xong (hoặc huỷ)
   # → Đây là endpoint trên server của bạn để xử lý kết quả trả về
-  vnp-return-url: https://materials-belts-nobody-exception.trycloudflare.com/api/v1/payments/vnpay-return
+  vnp-return-url: https://filter-rpg-commodities-jessica.trycloudflare.com/api/v1/payments/vnpay-return
 
   # Mã website (Terminal code) được VNPAY cấp cho bạn khi đăng ký
   # → dùng để định danh merchant của bạn trong hệ thống VNPAY
@@ -100,12 +100,12 @@ momo:
   access-key: F8BBA842ECF85
   secret-key: K951B6PE1waDMi640xX08PD3vg6EkVlz
   endpoint: https://test-payment.momo.vn/v2/gateway/api/create
-  return-url: https://materials-belts-nobody-exception.trycloudflare.com/api/v1/payments/momo-return
-  notify-url: https://materials-belts-nobody-exception.trycloudflare.com/api/v1/payments/momo-notify
+  return-url: https://filter-rpg-commodities-jessica.trycloudflare.com/api/v1/payments/momo-return
+  notify-url: https://filter-rpg-commodities-jessica.trycloudflare.com/api/v1/payments/momo-notify
 zalopay:
   app-id: 2553
   key1: PcY4iZIKFCIdgZvA6ueMcMHHUbRLYjPL
   key2: kLtgPl8HHhfvMuDHPwKfgfsY4Ydm9eIz
   endpoint: https://sb-openapi.zalopay.vn/v2
-  callback-url: https://materials-belts-nobody-exception.trycloudflare.com/api/v1/payments/zalopay/callback
-  redirect-url: https://materials-belts-nobody-exception.trycloudflare.com/it api/v1/payments/payment-result
+  callback-url: https://filter-rpg-commodities-jessica.trycloudflare.com/api/v1/payments/zalopay/callback
+  redirect-url: https://filter-rpg-commodities-jessica.trycloudflare.com/api/v1/payments/payment-result

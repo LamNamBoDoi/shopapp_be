@@ -29,40 +29,50 @@ public class JwtTokenUtils {
     // save to an environment variable
     @Value("${jwt.secretKey}")
     private String secretKey;
-    public String generateToken(User user){
+
+    public String generateToken(User user) {
         // properties => claims
         Map<String, Object> claims = new HashMap<>();
-//        this.generateSecetKey();
+        // this.generateSecetKey();
+
+        // Lưu cả email và phoneNumber vào claims
         claims.put("phoneNumber", user.getPhoneNumber());
+        claims.put("email", user.getEmail());
         claims.put("roles", List.of("ROLE_" + user.getRole().getName().toUpperCase()));
-        try{
+
+        // Sử dụng email hoặc phoneNumber làm subject (ưu tiên email nếu có)
+        String subject = user.getEmail() != null && !user.getEmail().isEmpty()
+                ? user.getEmail()
+                : user.getPhoneNumber();
+
+        try {
             String token = Jwts.builder()
                     .setClaims(claims) // how to extract claims from this?
-                    .setSubject(user.getPhoneNumber())
-                    .setExpiration(new Date(System.currentTimeMillis() + expiration * 1000L) )
+                    .setSubject(subject)
+                    .setExpiration(new Date(System.currentTimeMillis() + expiration * 1000L))
                     .signWith(getSignInKey(), SignatureAlgorithm.HS256)
                     .compact();
             return token;
-        }catch(Exception e){
+        } catch (Exception e) {
             // you can inject logger, instead sout
-            throw new InvalidParameterException("Cannot create jwt token, error: "+ e.getMessage());
+            throw new InvalidParameterException("Cannot create jwt token, error: " + e.getMessage());
         }
     }
 
-    private Key getSignInKey(){
+    private Key getSignInKey() {
         byte[] bytes = Decoders.BASE64.decode(secretKey);
         return Keys.hmacShaKeyFor(bytes);
     }
 
-    private String generateSecetKey(){
+    private String generateSecetKey() {
         SecureRandom random = new SecureRandom();
-        byte[] keyBytes = new byte[32];//256-bit key
+        byte[] keyBytes = new byte[32];// 256-bit key
         random.nextBytes(keyBytes);
         String secretKey = Encoders.BASE64.encode(keyBytes);
         return secretKey;
     }
 
-    public Claims extractAllClaims(String token){
+    public Claims extractAllClaims(String token) {
         return Jwts.parserBuilder()
                 .setSigningKey(getSignInKey())
                 .build()
@@ -70,22 +80,23 @@ public class JwtTokenUtils {
                 .getBody();
     }
 
-    public <T> T extractClaim(String token, Function<Claims, T> claimsResolver){
+    public <T> T extractClaim(String token, Function<Claims, T> claimsResolver) {
         final Claims claims = this.extractAllClaims(token);
         return claimsResolver.apply(claims);
     }
+
     // check expiration
-    public boolean isTokenExpired(String token){
+    public boolean isTokenExpired(String token) {
         Date expirationDate = this.extractClaim(token, Claims::getExpiration);
         return expirationDate.before(new Date());
     }
 
-    public String extractPhonenumber(String token){
+    public String extractSubject(String token) {
         return extractClaim(token, Claims::getSubject);
     }
 
-    public boolean validateToken(String token, UserDetails userDetails){
-        String phoneNumber = extractPhonenumber(token);
-        return (phoneNumber.equals(userDetails.getUsername())) && !isTokenExpired(token);
+    public boolean validateToken(String token, UserDetails userDetails) {
+        String subject = extractSubject(token);
+        return (subject.equals(userDetails.getUsername())) && !isTokenExpired(token);
     }
 }

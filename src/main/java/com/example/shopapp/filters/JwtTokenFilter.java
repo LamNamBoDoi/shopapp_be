@@ -35,8 +35,8 @@ public class JwtTokenFilter extends OncePerRequestFilter {
 
     @Override
     protected void doFilterInternal(@NonNull HttpServletRequest request,
-                                    @NonNull HttpServletResponse response,
-                                    @NonNull FilterChain filterChain)
+            @NonNull HttpServletResponse response,
+            @NonNull FilterChain filterChain)
             throws IOException, ServletException {
 
         if (isBypassToken(request)) {
@@ -50,10 +50,10 @@ public class JwtTokenFilter extends OncePerRequestFilter {
                 return;
             }
             final String token = authHeader.substring(7);
-            final String phoneNumber = jwtTokenUtils.extractPhonenumber(token);
-            if (phoneNumber != null
+            final String subject = jwtTokenUtils.extractSubject(token);
+            if (subject != null
                     && SecurityContextHolder.getContext().getAuthentication() == null) {
-                User userDetails = (User) userDetailsService.loadUserByUsername(phoneNumber);
+                User userDetails = (User) userDetailsService.loadUserByUsername(subject);
                 if (jwtTokenUtils.validateToken(token, userDetails)) {
                     Claims claims = jwtTokenUtils.extractAllClaims(token);
                     List<String> roles = claims.get("roles", List.class);
@@ -63,12 +63,10 @@ public class JwtTokenFilter extends OncePerRequestFilter {
                             .map(SimpleGrantedAuthority::new)
                             .collect(Collectors.toList());
 
-                    UsernamePasswordAuthenticationToken authenticationToken =
-                            new UsernamePasswordAuthenticationToken(
-                                    userDetails,
-                                    null,
-                                    authorities
-                            );
+                    UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(
+                            userDetails,
+                            null,
+                            authorities);
                     authenticationToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                     SecurityContextHolder.getContext().setAuthentication(authenticationToken);
                 }
@@ -124,8 +122,7 @@ public class JwtTokenFilter extends OncePerRequestFilter {
                 Pair.of(String.format("%s/users/verify", apiPrefix), "GET"),
                 Pair.of(String.format("%s/users/verify/**", apiPrefix), "GET"),
                 Pair.of(String.format("%s/users/verify-otp", apiPrefix), "POST"),
-                Pair.of(String.format("%s/users/verify-otp/**", apiPrefix), "POST")
-                );
+                Pair.of(String.format("%s/users/verify-otp/**", apiPrefix), "POST"));
 
         String requestPath = request.getServletPath();
         String requestMethod = request.getMethod();

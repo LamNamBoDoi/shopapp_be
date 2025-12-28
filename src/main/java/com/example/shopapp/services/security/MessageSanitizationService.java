@@ -14,22 +14,17 @@ public class MessageSanitizationService {
             return "";
         }
 
-        // Remove dangerous HTML tags
-        message = message.replaceAll("(?i)<script.*?>.*?</script.*?>", "");
-        message = message.replaceAll("(?i)<iframe.*?>.*?</iframe.*?>", "");
-        message = message.replaceAll("(?i)<object.*?>.*?</object.*?>", "");
-        message = message.replaceAll("(?i)on\\w+\\s*=", ""); // onclick, onerror, etc.
-        message = message.replaceAll("(?i)javascript:", "");
-
-        // Escape HTML
+        // ✅ ESCAPE HTML - Không xóa, chỉ escape
+        // Cách này giữ nguyên nội dung nhưng vẫn an toàn
+        // Giống Facebook, WhatsApp, Telegram
         message = message
-                .replace("&", "&amp;")
+                .replace("&", "&amp;") // Phải escape & trước
                 .replace("<", "&lt;")
                 .replace(">", "&gt;")
                 .replace("\"", "&quot;")
                 .replace("'", "&#x27;");
 
-        // Limit length
+        // Limit length để tránh spam
         if (message.length() > 10000) {
             message = message.substring(0, 10000);
         }

@@ -1,7 +1,6 @@
 package com.example.shopapp.controller;
 
 import com.example.shopapp.dtos.PaymentDTO;
-import com.example.shopapp.models.Payment;
 import com.example.shopapp.response.ApiResponse;
 import com.example.shopapp.response.PaymentResponse;
 import com.example.shopapp.services.Payment.PaymentCallbackService;
@@ -60,16 +59,14 @@ public class PaymentController {
                             .success(true)
                             .message("Tạo thanh toán " + paymentDTO.getPaymentMethod() + " thành công")
                             .payload(paymentResponse)
-                            .build()
-            );
+                            .build());
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(
                     ApiResponse.builder()
                             .success(false)
                             .message("Không thể tạo thanh toán")
                             .error(e.getMessage())
-                            .build()
-            );
+                            .build());
         }
     }
 
@@ -93,20 +90,17 @@ public class PaymentController {
             success = true;
             message = "Thanh toán thành công";
             callbackService.handlePaymentSuccess(
-                    orderId, transactionId, "VNPAY", responseCode, params
-            );
+                    orderId, transactionId, "VNPAY", responseCode, params);
         } else if (result == 0) {
             success = false;
             message = "Thanh toán thất bại";
             callbackService.handlePaymentFailure(
-                    orderId, "Payment failed", responseCode, params
-            );
+                    orderId, "Payment failed", responseCode, params);
         } else {
             success = false;
             message = "Chữ ký không hợp lệ";
             callbackService.handlePaymentFailure(
-                    orderId, "Invalid signature", responseCode, params
-            );
+                    orderId, "Invalid signature", responseCode, params);
         }
 
         payload.put("orderId", orderId);
@@ -118,8 +112,7 @@ public class PaymentController {
                         .success(success)
                         .message(message)
                         .payload(payload)
-                        .build()
-        );
+                        .build());
     }
 
     /**
@@ -138,12 +131,10 @@ public class PaymentController {
 
         if (success) {
             callbackService.handlePaymentSuccess(
-                    orderId, transId, "MOMO", resultCode, params
-            );
+                    orderId, transId, "MOMO", resultCode, params);
         } else {
             callbackService.handlePaymentFailure(
-                    orderId, "Payment failed", resultCode, params
-            );
+                    orderId, "Payment failed", resultCode, params);
         }
 
         Map<String, Object> payload = new HashMap<>();
@@ -156,8 +147,7 @@ public class PaymentController {
                         .success(success)
                         .message(message)
                         .payload(payload)
-                        .build()
-        );
+                        .build());
     }
 
     /**
@@ -175,8 +165,7 @@ public class PaymentController {
 
             if ("0".equals(resultCode)) {
                 callbackService.handlePaymentSuccess(
-                        orderId, transId, "MOMO", resultCode, params
-                );
+                        orderId, transId, "MOMO", resultCode, params);
             }
         }
 
@@ -225,7 +214,8 @@ public class PaymentController {
 
             var payment = paymentOpt.get();
 
-            // Convert sang PaymentResponse (paymentUrl = null vì đây là truy vấn trạng thái)
+            // Convert sang PaymentResponse (paymentUrl = null vì đây là truy vấn trạng
+            // thái)
             PaymentResponse paymentResponse = PaymentResponse.fromPayment(payment, null);
 
             return ResponseEntity.ok(
@@ -233,8 +223,7 @@ public class PaymentController {
                             .success(true)
                             .message("Trạng thái thanh toán của đơn hàng #" + orderId)
                             .payload(paymentResponse)
-                            .build()
-            );
+                            .build());
 
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.builder()

@@ -80,7 +80,7 @@ public class User extends BaseEntity implements UserDetails {
 
     @Override
     public String getUsername() {
-        return phoneNumber != null ? phoneNumber : email;
+        return email != null && !email.isEmpty() ? email : phoneNumber;
     }
 
     @Override

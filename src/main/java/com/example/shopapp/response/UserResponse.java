@@ -23,6 +23,8 @@ public class UserResponse {
     @JsonProperty("phone_number")
     private String phoneNumber;
 
+    private String email;
+
     private String address;
 
     @JsonProperty("is_active")
@@ -47,6 +49,7 @@ public class UserResponse {
                 .id(user.getId())
                 .fullName(user.getFullName())
                 .phoneNumber(user.getPhoneNumber())
+                .email(user.getEmail())
                 .address(user.getAddress())
                 .active(user.isActive())
                 .thumbnail(user.getThumbnail())

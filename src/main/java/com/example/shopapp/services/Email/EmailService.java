@@ -9,22 +9,24 @@ import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
-public class EmailService implements IEmailService{
+public class EmailService implements IEmailService {
     private final JavaMailSender mailSender;
 
     @Value("${app.base-url}")
     private String baseUrl;
 
-    public void sendVerificationEmail(User user, String token) {
-        String verificationLink = baseUrl + "/users/verify?token=" + token;
-
+    public void sendVerificationEmail(User user, String otp) {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setTo(user.getEmail());
-        message.setSubject("Xác thực tài khoản");
+        message.setSubject("Xác thực tài khoản - Mã OTP");
         message.setText("Xin chào " + user.getFullName() + ",\n\n"
-                + "Vui lòng click vào link sau để xác thực tài khoản:\n"
-                + verificationLink + "\n\n"
-                + "Link có hiệu lực trong 24 giờ.");
+                + "Mã OTP để xác thực tài khoản của bạn là:\n\n"
+                + "━━━━━━━━━━━━━━━━━━━━\n"
+                + "     " + otp + "\n"
+                + "━━━━━━━━━━━━━━━━━━━━\n\n"
+                + "Mã OTP có hiệu lực trong 10 phút.\n"
+                + "Vui lòng không chia sẻ mã này với bất kỳ ai.\n\n"
+                + "Nếu bạn không yêu cầu mã này, vui lòng bỏ qua email này.");
 
         mailSender.send(message);
     }

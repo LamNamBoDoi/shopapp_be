@@ -7,6 +7,7 @@ import com.example.shopapp.models.User;
 import com.example.shopapp.repositories.TokenRepository;
 import com.example.shopapp.repositories.UserRepository;
 import com.example.shopapp.utils.MessageKeys;
+import com.example.shopapp.services.security.MessageEncryptionService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -19,10 +20,11 @@ import java.util.UUID;
 @RequiredArgsConstructor
 @Service
 @Slf4j
-public class TokenService extends TranslateMessages implements ITokenService{
+public class TokenService extends TranslateMessages implements ITokenService {
 
     private final UserRepository userRepository;
     private final TokenRepository tokenRepository;
+    private final MessageEncryptionService encryptionService;
 
     // số thiết bị nhập
     private static final int MAX_TOKENS = 3;
@@ -39,15 +41,15 @@ public class TokenService extends TranslateMessages implements ITokenService{
         int tokensCount = userTokens.size();
 
         // số lượng token vượt quá giới hạn
-        if(tokensCount >= MAX_TOKENS){
+        if (tokensCount >= MAX_TOKENS) {
             boolean hasNoMobileToken = !userTokens.stream().allMatch(Token::isMobile);
             Token tokenToDelete;
-            if(hasNoMobileToken){
+            if (hasNoMobileToken) {
                 tokenToDelete = userTokens.stream()
                         .filter(userToken -> !userToken.isMobile())
                         .findFirst()
                         .orElse(userTokens.getFirst());
-            }else{
+            } else {
                 // chúng ta sẽ xóa token đầu tiên trong danh sách
                 tokenToDelete = userTokens.getFirst();
             }
@@ -58,8 +60,8 @@ public class TokenService extends TranslateMessages implements ITokenService{
         Instant now = Instant.now();
         Token newToken = Token.builder()
                 .user(user)
-                .token(token)
-                .refreshToken(UUID.randomUUID().toString())
+                .token(encryptionService.encrypt(token))
+                .refreshToken(encryptionService.encrypt(UUID.randomUUID().toString()))
                 .tokenType("Bearer")
                 .expirationTime(now.plusSeconds(expiration))
                 .refreshExpirationTime(now.plusSeconds(expirationRefreshToken))
@@ -79,17 +81,23 @@ public class TokenService extends TranslateMessages implements ITokenService{
 
     @Override
     public Token verifyRefreshToken(String refreshToken) throws DataNotFoundException {
-        Token token = tokenRepository.findByRefreshToken(refreshToken)
-                .orElseThrow(() -> new DataNotFoundException(translate(MessageKeys.NOT_FOUND)));
-
-//        if(token.getRefreshExpirationTime().compareTo(Instant.now()) < 0){
-//            log.warn("Refresh token expired for user: {}, deleting token", token.getUser().getId());
-//            tokenRepository.delete(token);
-//            throw new RuntimeException("Refresh token expired");
-//        }
-
-        log.info("Refresh token verified successfully for user: {}", token.getUser().getId());
-        return token;
+        // Vì Token được mã hóa bằng AES-GCM (Random IV), ta không thể tìm trong DB bằng
+        // câu lệnh SQL thường.
+        // Phải lấy tất cả và giải mã để tìm (Chấp nhận hiệu năng thấp để đổi lấy bảo
+        // mật cao nhất)
+        List<Token> allTokens = tokenRepository.findAll();
+        for (Token token : allTokens) {
+            try {
+                String decrypted = encryptionService.decrypt(token.getRefreshToken());
+                if (decrypted.equals(refreshToken)) {
+                    log.info("Refresh token verified successfully for user: {}", token.getUser().getId());
+                    return token;
+                }
+            } catch (Exception e) {
+                // Ignore decryption errors
+            }
+        }
+        throw new DataNotFoundException(translate(MessageKeys.NOT_FOUND));
     }
 
     // Thêm method để kiểm tra access token hết hạn
@@ -111,13 +119,23 @@ public class TokenService extends TranslateMessages implements ITokenService{
     }
 
     // Method để revoke token khi logout
-    public void revokeToken(String token) {
-        tokenRepository.findByToken(token).ifPresent(t -> {
-            t.setRevoked(true);
-            t.setExpired(true);
-            tokenRepository.save(t);
-            log.info("Token revoked for user: {}", t.getUser().getId());
-        });
+    public void revokeToken(String tokenStr) {
+        // Tương tự, phải quét toàn bộ để tìm Access Token đã mã hóa
+        List<Token> allTokens = tokenRepository.findAll();
+        for (Token token : allTokens) {
+            try {
+                String decrypted = encryptionService.decrypt(token.getToken());
+                if (decrypted.equals(tokenStr)) {
+                    token.setRevoked(true);
+                    token.setExpired(true);
+                    tokenRepository.save(token);
+                    log.info("Token revoked for user: {}", token.getUser().getId());
+                    return;
+                }
+            } catch (Exception e) {
+                // Ignore
+            }
+        }
     }
 
     // Method để revoke tất cả token của user (khi đổi mật khẩu, etc.)

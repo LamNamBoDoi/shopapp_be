@@ -34,12 +34,10 @@ public class Payment extends BaseEntity {
     @Column(name = "response_code", length = 10) // sửa từ 20 -> 10
     private String responseCode;
 
-    @Column(name = "bank_code", length = 50)
+    @Column(name = "bank_code", length = 20)
     private String bankCode;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
     private PaymentStatus status;
 }
-
-
